@@ -1,0 +1,77 @@
+import math
+import copy
+
+class Point:
+    """Represents a point in 2D space."""
+    def __init__(self, x=0, y=0):
+        self.x = x
+        self.y = y
+
+class Rectangle:
+    """Represents a rectangle.
+    attributes: width, height, corner (Point object).
+    """
+    def __init__(self, w=0, h=0, corner=None):
+        self.width = w
+        self.height = h
+        self.corner = corner if corner else Point()
+
+class Circle:
+    """Represents a circle.
+    attributes: center (Point object), radius (number).
+    """
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+# KHOI TAO 1 DOI TUONG HINH TRON
+my_circle = Circle(Point(150, 100), 75)
+
+
+def distance_between_points(p1, p2):
+    """Computes the distance between two Point objects."""
+    return math.sqrt((p1.x - p2.x)**2 + (p1.y - p2.y)**2)
+
+def point_in_circle(circle, point):
+    """Returns True if the Point lies in or on the boundary of the circle."""
+    d = distance_between_points(circle.center, point)
+    return d <= circle.radius
+
+def rect_in_circle(circle, rect):
+    """Returns True if the Rectangle lies entirely in or on the boundary."""
+    # A rectangle is inside if all four of its corners are inside
+    p = copy.copy(rect.corner)
+    
+    # Check bottom-left (the corner attribute)
+    if not point_in_circle(circle, p): return False
+    
+    # Check bottom-right
+    p.x += rect.width
+    if not point_in_circle(circle, p): return False
+    
+    # Check top-right
+    p.y += rect.height
+    if not point_in_circle(circle, p): return False
+    
+    # Check top-left
+    p.x -= rect.width
+    if not point_in_circle(circle, p): return False
+    
+    return True
+
+def rect_circle_overlap(circle, rect):
+    """Returns True if any part of the Rectangle falls inside the Circle."""
+    # Simplified version: check if any corner is inside
+    p = copy.copy(rect.corner)
+    corners = [
+        (p.x, p.y), 
+        (p.x + rect.width, p.y), 
+        (p.x, p.y + rect.height), 
+        (p.x + rect.width, p.y + rect.height)
+    ]
+    
+    for x, y in corners:
+        if point_in_circle(circle, Point(x, y)):
+            return True
+            
+    return False
